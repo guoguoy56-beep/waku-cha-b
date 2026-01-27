@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Waku Chat B Demo</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Waku Chat B Demo</h1>
+        <p>Two users in one page. In-memory transport simulates Waku flows.</p>
+      </header>
+
+      <div class="controls">
+        <label>Conversation ID: <input id="convId" value="demo-room" /></label>
+        <button id="joinAll">Join Both</button>
+      </div>
+
+      <main class="grid">
+        <section class="panel" id="userA">
+          <h2>User A</h2>
+          <div class="row">
+            <input id="msgA" placeholder="Type message" />
+            <button id="sendA">Send</button>
+          </div>
+          <div class="row">
+            <input id="revokeA" placeholder="Message ID to revoke" />
+            <button id="revokeBtnA">Revoke</button>
+          </div>
+          <div class="log" id="logA"></div>
+        </section>
+
+        <section class="panel" id="userB">
+          <h2>User B</h2>
+          <div class="row">
+            <input id="msgB" placeholder="Type message" />
+            <button id="sendB">Send</button>
+          </div>
+          <div class="row">
+            <input id="revokeB" placeholder="Message ID to revoke" />
+            <button id="revokeBtnB">Revoke</button>
+          </div>
+          <div class="log" id="logB"></div>
+        </section>
+      </main>
+
+      <footer>
+        <small>Messages are encrypted with AES-GCM in this demo.</small>
+      </footer>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
