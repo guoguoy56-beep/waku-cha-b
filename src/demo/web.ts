@@ -29,7 +29,7 @@ function render(
     }
     const next = existing ?? { ...msg };
     next.revoked = true;
-    next.text = "<revoked>";
+    next.text = ""; // hide original content
     store.set(msg.id, next);
   } else {
     store.set(msg.id, msg);
@@ -46,11 +46,12 @@ function redraw(log: HTMLDivElement, store: Store, currentUser: string, notice: 
     div.className = msg.revoked ? "msg revoke" : "msg";
     const canRevoke = msg.sender === currentUser && !msg.revoked;
     div.innerHTML = `
-      <div>${msg.sender}: ${msg.text}</div>
+      <div class="text">${msg.sender}: ${msg.text}</div>
+      <div class="revoked-tag">[revoked]</div>
       <div class="id">${msg.id}</div>
       <div class="actions">
-        <button data-id="${msg.id}" data-action="delete">Delete</button>
-        <button data-id="${msg.id}" data-action="revoke" ${canRevoke ? "" : "disabled"}>Revoke</button>
+        <button data-id="${msg.id}" data-action="delete" style="text-decoration:none;">Delete</button>
+        <button data-id="${msg.id}" data-action="revoke" ${canRevoke ? "" : "disabled"} style="text-decoration:none;">Revoke</button>
       </div>
     `;
     log.appendChild(div);
