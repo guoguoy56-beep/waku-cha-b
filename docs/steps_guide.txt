@@ -1,59 +1,45 @@
-从零到一完成课题 B 的步骤与顺序（通俗版）
+﻿从零到一完成课题 B 的步骤（通俗版）
 
 总目标（白话版）
-做一个“加密聊天层”：支持 1:1 和群聊，支持撤回与本地删除，并且能在 Web Demo 中演示。
+做一个“加密聊天层”：支持 1:1 和群聊，支持撤回与本地删除，并能在 Web Demo 中演示。
 
-第 1 步：搭建仓库与依赖
-- 进入仓库：cd waku-cha-b
-- 安装依赖：npm install
-- 启动 Demo：npm run dev
-- 浏览器打开：http://127.0.0.1:5173
-
-为什么？
-先确保能跑起来，后面功能才有验证入口。
-
-第 2 步：完成最小聊天 SDK（核心逻辑）
-- src/sdk/transport.ts：内存发布/订阅，模拟 Waku Relay
-- src/sdk/crypto.ts：AES-GCM 加密/解密（机密性 + 完整性）
-- src/sdk/index.ts：对外 API（join/send/subscribe/revoke）
+第 1 步：安装依赖并启动 Demo
+- 进入仓库：`cd waku-cha-b`
+- 安装依赖：`npm install`
+- 启动 Demo：`npm run dev`
+- 浏览器打开：`http://127.0.0.1:5173`
 
 为什么？
-这是“可替换的通信层”，以后只要把 transport 换成 @waku/sdk 就能升级。
+先确认能跑起来，后续功能才能验证。
 
-第 3 步：实现撤回与本地删除
-- 撤回：发送 tombstone 控制消息，其他端显示“已撤回”
-- 本地删除：仅当前端隐藏，不影响其他端
-
-为什么？
-去中心化网络不能真正“物理删除”，只能做“逻辑删除”。
-
-第 4 步：实现群聊演示
-- Web Demo 同时显示 User A / B / C
-- 三人加入同一 conversationId 即为群聊
+第 2 步：可选启动本地 Waku 节点（nwaku）
+- 启动：`npm run waku:start`
+- 复制终端输出的 WS multiaddr
+- 填入页面的 Bootstrap Peers（每行一个）
 
 为什么？
-这是验收要求（群聊 + 广播）。
+本地节点更稳定，可用于演示真实网络收发。
 
-第 5 步：整理文档与验收对齐
-- docs/design.md：说明协议封装、topic 规划、安全方案、撤回边界
-- README.md：一键运行步骤、功能范围、验收对齐说明
-- docs/eval_report.md：记录演示测试结果
+第 3 步：Join 并收发消息
+- 选择/输入 conversationId
+- 点击 Join Both
+- A/B 互发消息
 
 为什么？
-评测会重点看“能否复现 + 是否说清楚设计”。
+验证 Waku 收发链路是否可用。
 
-第 6 步：可选扩展（加分项）
-- 接入 @waku/sdk（Relay 或 LightPush+Filter）
-- 接入 Store 拉取历史消息
-- 支持群管理员撤回他人消息
-- 增加消息去重与重发机制
+第 4 步：撤回与本地删除
+- 撤回：仅原发送者可撤回
+- 删除：仅当前页面隐藏
 
-注意事项（通俗版）
-- 先跑通流程，再迭代性能与协议细节
-- 撤回只能做到“逻辑删除”，不能真的抹掉网络中的消息
-- 任何“撤回/删除”的行为，都需要在文档里说明边界
+为什么？
+满足题目对撤回与删除的功能要求。
 
-运行指令（常用）
-- 启动 Demo：npm run dev
-- 构建：npm run build
-- 测试（占位）：npm run test
+第 5 步：文档与验收
+- `docs/design.md`：设计说明与消息结构
+- `docs/eval_report.md`：演示流程与结果
+
+常用命令
+- `npm run dev`：启动 Demo
+- `npm run build`：构建前端
+- `npm run waku:start` / `npm run waku:stop`：启动/停止本地 nwaku

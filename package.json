@@ -1,11 +1,16 @@
-{
+﻿{
   "name": "waku-cha-b",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "esbuild src/demo/web.ts --bundle --outfile=apps/web_demo/app.js --sourcemap",
     "dev": "npm run build && http-server apps/web_demo -p 5173 -c-1",
-    "test": "node scripts/test_stub.mjs"
+    "test": "node scripts/test_stub.mjs",
+    "waku:start": "npx @waku/run start",
+    "waku:stop": "npx @waku/run stop"
+  },
+  "dependencies": {
+    "@waku/sdk": "latest"
   },
   "devDependencies": {
     "esbuild": "^0.21.5",

@@ -1,0 +1,64 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Waku Chat B - Group</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Waku Chat B Group</h1>
+        <p>Group chat with three users. Waku SDK light node with fallback demo.</p>
+      </header>
+
+      <div class="controls">
+        <label>Group Conversation ID: <input id="groupConvId" value="demo-group" /></label>
+        <button id="joinGroup">Join Group</button>
+        <button id="backSingle">Back</button>
+      </div>
+
+      <main class="grid three">
+        <section class="panel" id="userGA">
+          <h2>User A</h2>
+          <div class="row">
+            <input id="msgGA" placeholder="Type message" />
+            <button id="sendGA">Send</button>
+          </div>
+          <div class="hint">Use the buttons next to each message: Delete / Revoke.</div>
+          <div class="log" id="logGA"></div>
+          <div class="notice" id="noticeGA"></div>
+        </section>
+
+        <section class="panel" id="userGB">
+          <h2>User B</h2>
+          <div class="row">
+            <input id="msgGB" placeholder="Type message" />
+            <button id="sendGB">Send</button>
+          </div>
+          <div class="hint">Use the buttons next to each message: Delete / Revoke.</div>
+          <div class="log" id="logGB"></div>
+          <div class="notice" id="noticeGB"></div>
+        </section>
+
+        <section class="panel" id="userGC">
+          <h2>User C</h2>
+          <div class="row">
+            <input id="msgGC" placeholder="Type message" />
+            <button id="sendGC">Send</button>
+          </div>
+          <div class="hint">Use the buttons next to each message: Delete / Revoke.</div>
+          <div class="log" id="logGC"></div>
+          <div class="notice" id="noticeGC"></div>
+        </section>
+      </main>
+
+      <footer>
+        <small>Messages are encrypted with AES-GCM in this demo.</small>
+      </footer>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

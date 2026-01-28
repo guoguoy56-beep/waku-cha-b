@@ -1,5 +1,6 @@
-import { ChatMessage, InMemoryTransport } from "./transport.js";
+﻿import { ChatMessage, InMemoryTransport } from "./transport.js";
 import { decryptText, encryptText, generateKey } from "./crypto.js";
+export { WakuChatSDK, type WakuConfig } from "./waku.js";
 
 export type MessageView = {
   id: string;

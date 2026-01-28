@@ -1,4 +1,4 @@
-// Generate a symmetric AES-GCM key for one conversation.
+﻿// Generate a symmetric AES-GCM key for one conversation.
 export async function generateKey(): Promise<CryptoKey> {
   return crypto.subtle.generateKey({ name: "AES-GCM", length: 128 }, true, ["encrypt", "decrypt"]);
 }
@@ -10,7 +10,11 @@ export async function encryptText(
 ): Promise<{ iv: string; data: string }> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const encoded = new TextEncoder().encode(text);
-  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+  const cipher = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: iv as unknown as BufferSource },
+    key,
+    encoded
+  );
   return { iv: toBase64(iv), data: toBase64(new Uint8Array(cipher)) };
 }
 
@@ -22,7 +26,15 @@ export async function decryptText(
 ): Promise<string> {
   const iv = fromBase64(ivB64);
   const data = fromBase64(dataB64);
-  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+  const buffer = data.buffer.slice(
+    data.byteOffset,
+    data.byteOffset + data.byteLength
+  ) as unknown as BufferSource;
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: iv as unknown as BufferSource },
+    key,
+    buffer
+  );
   return new TextDecoder().decode(plain);
 }
 

@@ -1,7 +1,8 @@
-body { font-family: Arial, sans-serif; margin: 0; background: #f7f7f7; }
+﻿body { font-family: Arial, sans-serif; margin: 0; background: #f7f7f7; }
 .page { max-width: 1200px; margin: 0 auto; padding: 20px; }
 header { margin-bottom: 12px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
 .panel { background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #ddd; }
 .row { display: flex; gap: 8px; margin-bottom: 8px; }
 .row input { flex: 1; padding: 6px; }
@@ -14,6 +15,8 @@ button { padding: 6px 10px; }
 .msg .actions button { font-size: 12px; padding: 2px 6px; }
 .hint { color: #666; font-size: 12px; margin-bottom: 6px; }
 .notice { color: #b00; font-size: 12px; margin-top: 6px; }
+.notice[data-tone="info"] { color: #555; }
+.notice[data-tone="success"] { color: #1f7a1f; }
 
 /* Revoked: hide content, show tag */
 .revoked-tag { display: none; color: #b00; font-size: 12px; }
