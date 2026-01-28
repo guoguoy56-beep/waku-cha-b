@@ -8,21 +8,104 @@ const sdkB = new InMemoryChatSDK("UserB");
 
 const logA = document.getElementById("logA") as HTMLDivElement;
 const logB = document.getElementById("logB") as HTMLDivElement;
+const noticeA = document.getElementById("noticeA") as HTMLDivElement;
+const noticeB = document.getElementById("noticeB") as HTMLDivElement;
 
-function render(log: HTMLDivElement, msg: MessageView) {
-  const div = document.createElement("div");
-  div.className = msg.revoked ? "msg revoke" : "msg";
-  div.innerHTML = `<div>${msg.sender}: ${msg.text}</div><div class="id">${msg.id}</div>`;
-  log.appendChild(div);
+type MessageState = MessageView & { deleted?: boolean };
+type Store = Map<string, MessageState>;
+
+function render(
+  log: HTMLDivElement,
+  store: Store,
+  msg: MessageView,
+  currentUser: string,
+  notice: HTMLDivElement
+) {
+  const existing = store.get(msg.id);
+  if (msg.revoked) {
+    if (existing && existing.sender !== msg.sender) {
+      notice.textContent = "Revoke denied: only the original sender can revoke.";
+      return;
+    }
+    const next = existing ?? { ...msg };
+    next.revoked = true;
+    next.text = "<revoked>";
+    store.set(msg.id, next);
+  } else {
+    store.set(msg.id, msg);
+  }
+  notice.textContent = "";
+  redraw(log, store, currentUser, notice);
+}
+
+function redraw(log: HTMLDivElement, store: Store, currentUser: string, notice: HTMLDivElement) {
+  log.innerHTML = "";
+  for (const msg of store.values()) {
+    if (msg.deleted) continue;
+    const div = document.createElement("div");
+    div.className = msg.revoked ? "msg revoke" : "msg";
+    const canRevoke = msg.sender === currentUser && !msg.revoked;
+    div.innerHTML = `
+      <div>${msg.sender}: ${msg.text}</div>
+      <div class="id">${msg.id}</div>
+      <div class="actions">
+        <button data-id="${msg.id}" data-action="delete">Delete</button>
+        <button data-id="${msg.id}" data-action="revoke" ${canRevoke ? "" : "disabled"}>Revoke</button>
+      </div>
+    `;
+    log.appendChild(div);
+  }
   log.scrollTop = log.scrollHeight;
+}
+
+function attachHandlers(
+  log: HTMLDivElement,
+  store: Store,
+  sdk: InMemoryChatSDK,
+  currentUser: string,
+  convId: () => string,
+  notice: HTMLDivElement
+) {
+  log.addEventListener("click", (ev) => {
+    const target = ev.target as HTMLElement;
+    if (target.tagName !== "BUTTON") return;
+    const id = target.getAttribute("data-id");
+    const action = target.getAttribute("data-action");
+    if (!id || !action) return;
+    const msg = store.get(id);
+    if (!msg) return;
+
+    if (action === "delete") {
+      msg.deleted = true;
+      redraw(log, store, currentUser, notice);
+      return;
+    }
+
+    if (action === "revoke") {
+      if (msg.sender !== currentUser) {
+        notice.textContent = "Revoke denied: only the original sender can revoke.";
+        return;
+      }
+      const ok = confirm(`Revoke message ${id}?`);
+      if (!ok) return;
+      void sdk.revokeMessage(convId(), id);
+    }
+  });
 }
 
 async function joinBoth() {
   const convId = convInput.value.trim();
   await sdkA.join(convId);
   await sdkB.join(convId);
-  sdkA.subscribe(convId, (m) => render(logA, m));
-  sdkB.subscribe(convId, (m) => render(logB, m));
+
+  const storeA: Store = new Map();
+  const storeB: Store = new Map();
+
+  attachHandlers(logA, storeA, sdkA, "UserA", () => convId, noticeA);
+  attachHandlers(logB, storeB, sdkB, "UserB", () => convId, noticeB);
+
+  sdkA.subscribe(convId, (m) => render(logA, storeA, m, "UserA", noticeA));
+  sdkB.subscribe(convId, (m) => render(logB, storeB, m, "UserB", noticeB));
 }
 
 joinAllBtn.addEventListener("click", () => void joinBoth());
@@ -41,20 +124,4 @@ joinAllBtn.addEventListener("click", () => void joinBoth());
   if (!msgInput.value) return;
   await sdkB.sendMessage(convId, msgInput.value);
   msgInput.value = "";
-});
-
-(document.getElementById("revokeBtnA") as HTMLButtonElement).addEventListener("click", async () => {
-  const convId = convInput.value.trim();
-  const input = document.getElementById("revokeA") as HTMLInputElement;
-  if (!input.value) return;
-  await sdkA.revokeMessage(convId, input.value.trim());
-  input.value = "";
-});
-
-(document.getElementById("revokeBtnB") as HTMLButtonElement).addEventListener("click", async () => {
-  const convId = convInput.value.trim();
-  const input = document.getElementById("revokeB") as HTMLInputElement;
-  if (!input.value) return;
-  await sdkB.revokeMessage(convId, input.value.trim());
-  input.value = "";
 });

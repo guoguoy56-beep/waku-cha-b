@@ -54,7 +54,7 @@ export class InMemoryChatSDK {
       sender: this.id,
       ts: Date.now(),
       type: "tombstone",
-      payload: JSON.stringify({ targetId }),
+      payload: JSON.stringify({ targetId, senderId: this.id }),
     };
     InMemoryTransport.publish(conversationId, msg);
     return msg.id;
@@ -64,7 +64,13 @@ export class InMemoryChatSDK {
     const unsub = InMemoryTransport.subscribe(conversationId, async (msg) => {
       if (msg.type === "tombstone") {
         const payload = JSON.parse(msg.payload);
-        handler({ id: payload.targetId, sender: msg.sender, ts: msg.ts, text: "<revoked>", revoked: true });
+        handler({
+          id: payload.targetId,
+          sender: payload.senderId ?? msg.sender,
+          ts: msg.ts,
+          text: "<revoked>",
+          revoked: true,
+        });
         return;
       }
       const key = InMemoryTransport.getKey(conversationId);
